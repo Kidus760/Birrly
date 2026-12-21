@@ -1,0 +1,13 @@
+name: birrly_domain
+description: Pure Dart domain entities, statuses, business rules, and repository contracts for Birrly.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  crypto: ^3.0.8
+
+dev_dependencies:
+  test: ^1.25.0
