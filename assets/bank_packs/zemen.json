@@ -1,0 +1,31 @@
+{
+  "id": "zemen",
+  "name": "Zemen Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 4,
+  "senders": [
+    "Zemen Bank"
+  ],
+  "keywords": ["Zemen Bank", "zemenbank.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Zemen Bank",
+      "sms": "Dear Customer, your account 100***4512 has been credited with ETB 3,000.00. Balance is ETB 12,000.00.",
+      "expect": {
+        "accountId": "zemen_4512",
+        "type": "income",
+        "amount": 3000.0,
+        "balanceAfter": 12000.0
+      }
+    }
+  ]
+}

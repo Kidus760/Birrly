@@ -1,0 +1,102 @@
+{
+  "id": "awash",
+  "name": "Awash Bank",
+  "kind": "bank",
+  "color": "#C08457",
+  "priority": 0,
+  "digits": 4,
+  "senders": [
+    "Awash Bank",
+    "AwashBank",
+    "Awash",
+    "8980"
+  ],
+  "keywords": [
+    "Awash Bank",
+    "awashbank.com",
+    "call 8980",
+    "Contact Center 8980"
+  ],
+  "ref": [
+    "Txn\\s+ID:\\s*(?<v>[A-Za-z0-9_-]+)",
+    "awashbank\\.com[^/]*/(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [
+    {
+      "id": "transfer_other_bank",
+      "regex": "transferred\\s+to\\s+other\\s+bank\\s+{AMT:amount}\\s+To\\s+(?<other>\\d+)\\s*\\((?<counterparty>[^)]+)\\)",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "Sent to {counterparty}",
+      "extras": [
+        { "name": "serviceCharge", "regex": "charge\\s+of\\s+(?<v>[\\d,]+(?:\\.\\d+)?)" },
+        { "name": "vat", "regex": "VAT:\\s*(?<v>[\\d,]+(?:\\.\\d+)?)" },
+        { "name": "edrrf", "regex": "EDRRF\\s+(?<v>[\\d,]+(?:\\.\\d+)?)" }
+      ],
+      "fee": { "sum": ["serviceCharge", "vat", "edrrf"] },
+      "dateFromText": false
+    },
+    {
+      "id": "debited",
+      "regex": "Account\\s+(?<account>[\\d*xX]+)\\s+has\\s+been\\s+Debited\\s+with\\s+{AMT:amount}\\s+on\\s+{DT:date}",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "Debited (Awash)"
+    },
+    {
+      "id": "credited",
+      "regex": "{AMT:amount}\\s+has\\s+been\\s+credited\\s+to\\s+your\\s+account\\s+from\\s+(?<counterparty>.+?)\\s+on\\s*:?\\s*{DT:date}",
+      "type": "income",
+      "category": "income",
+      "description": "Received from {counterparty}"
+    }
+  ],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Awash Bank",
+      "sms": "Dear Customer , You have transferred to other bank ETB  30,000  To 1000157328771 (MICHAEL ASEFAW ZELEKE) In Commercial Bank of Ethiopia with charge of 123.00 VAT: 18.45  EDRRF 6.15 ETB. Your available Balance is  ETB 70,561.29. Receipt Link: https://awashpay.awashbank.com:8225/-2KK4GE2LAI-6KGU4G. Contact Center  8980.",
+      "expect": {
+        "accountId": "awash_?",
+        "type": "transfer_out",
+        "amount": 30000.0,
+        "fee": 147.6,
+        "counterparty": "MICHAEL ASEFAW ZELEKE",
+        "description": "Sent to MICHAEL ASEFAW ZELEKE",
+        "category": "transfer",
+        "balanceAfter": 70561.29,
+        "txRef": "-2KK4GE2LAI-6KGU4G"
+      }
+    },
+    {
+      "sender": "Awash Bank",
+      "sms": "Dear Customer, your Account 01320xxxxx6503 has been Debited with ETB -2000.00 on 2026-10-07 10:09:48. Your balance now is ETB 100705.19. For any complaint or enquiry, please call 8980. Awash Bank.",
+      "expect": {
+        "accountId": "awash_6503",
+        "type": "transfer_out",
+        "amount": 2000.0,
+        "fee": 0,
+        "description": "Debited (Awash)",
+        "category": "transfer",
+        "balanceAfter": 100705.19
+      }
+    },
+    {
+      "sender": "Unknown",
+      "sms": "Dear Customer, ETB 52,000 has been credited to your account from FASIKA HGIORGIS on : 2026-10-06 17:58:43  with Txn ID: 261006175842212 . Your available balance is now ETB 102,705.19. Receipt  Link: https://awashpay.awashbank.com:8225/-2KIOKY478K-63M4DZ. Contact center  8980.",
+      "expect": {
+        "accountId": "awash_?",
+        "type": "income",
+        "amount": 52000.0,
+        "fee": 0,
+        "counterparty": "FASIKA HGIORGIS",
+        "description": "Received from FASIKA HGIORGIS",
+        "category": "income",
+        "balanceAfter": 102705.19,
+        "txRef": "261006175842212"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "dashen",
+  "name": "Dashen Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 3,
+  "senders": [
+    "Dashen",
+    "DashenBank",
+    "Dashen Bank"
+  ],
+  "keywords": ["Dashen Bank", "dashenbanksc.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "DashenBank",
+      "sms": "Dear Customer, your account 104***812 has been credited with ETB 2,500.00 from Abebe on 01/10/2026 10:00:00. Available Balance: ETB 7,500.00. Ref: DSH1001.",
+      "expect": {
+        "accountId": "dashen_812",
+        "type": "income",
+        "amount": 2500.0,
+        "counterparty": "Abebe",
+        "category": "income",
+        "balanceAfter": 7500.0,
+        "txRef": "DSH1001"
+      }
+    },
+    {
+      "sender": "Unknown",
+      "sms": "Dear Customer, your account 104***812 has been debited with ETB 400.00 on 01/10/2026 11:00:00. Available Balance: ETB 7,100.00. Dashen Bank.",
+      "expect": {
+        "accountId": "dashen_812",
+        "type": "expense",
+        "amount": 400.0,
+        "balanceAfter": 7100.0
+      }
+    }
+  ]
+}

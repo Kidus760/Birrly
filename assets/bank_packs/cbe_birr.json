@@ -1,0 +1,44 @@
+{
+  "id": "cbe_birr",
+  "name": "CBE Birr",
+  "kind": "wallet",
+  "color": "#6F7F8F",
+  "priority": 30,
+  "digits": 0,
+  "senders": ["CBE Birr", "CBEBirr", "CBE_BIRR"],
+  "keywords": ["CBE Birr"],
+  "ref": ["(?:transaction number is|Txn ID:)\\s*(?<v>[A-Z0-9]+)"],
+  "rules": [],
+  "fallback": { "enabled": true },
+  "tests": [
+    {
+      "sender": "CBE_BIRR",
+      "sms": "Dear Customer, ETB 300.00 credited to your CBE Birr account from Abel on 10/10/2026. Txn ID: ABC123. Balance: ETB 450.00.",
+      "expect": {
+        "accountId": "cbe_birr",
+        "type": "income",
+        "amount": 300,
+        "fee": 0,
+        "counterparty": "Abel",
+        "description": "Received from Abel",
+        "category": "income",
+        "balanceAfter": 450,
+        "txRef": "ABC123"
+      }
+    },
+    {
+      "sender": "CBE Birr",
+      "sms": "Dear Customer, you have transferred ETB 150.00 to Hana on 10/10/2026. Txn ID: XYZ789. Balance: ETB 300.00.",
+      "expect": {
+        "accountId": "cbe_birr",
+        "type": "expense",
+        "amount": 150.0,
+        "fee": 0,
+        "counterparty": "Hana",
+        "category": "other",
+        "balanceAfter": 300.0,
+        "txRef": "XYZ789"
+      }
+    }
+  ]
+}

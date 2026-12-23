@@ -1,0 +1,33 @@
+{
+  "id": "hibret",
+  "name": "Hibret Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 3,
+  "senders": [
+    "Hibret Bank",
+    "Hibir Mobile",
+    "HibretBank"
+  ],
+  "keywords": ["Hibret Bank", "Hibir Mobile", "hibretbank.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Hibret Bank",
+      "sms": "Dear Customer, A Withdrawal of 750.00 Birr has been made from your account 150***604. Your current balance is 4,250.00 Birr.",
+      "expect": {
+        "accountId": "hibret_604",
+        "type": "expense",
+        "amount": 750.0,
+        "balanceAfter": 4250.0
+      }
+    }
+  ]
+}

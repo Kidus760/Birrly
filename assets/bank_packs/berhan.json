@@ -1,0 +1,31 @@
+{
+  "id": "berhan",
+  "name": "Berhan Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 2,
+  "senders": [
+    "Berhan Bank"
+  ],
+  "keywords": ["Berhan Bank", "berhanbanksc.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Berhan Bank",
+      "sms": "Dear Customer, your account 1*77 was credited with ETB 900.00. Available Balance: ETB 3,900.00.",
+      "expect": {
+        "accountId": "berhan_77",
+        "type": "income",
+        "amount": 900.0,
+        "balanceAfter": 3900.0
+      }
+    }
+  ]
+}

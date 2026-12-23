@@ -1,0 +1,31 @@
+{
+  "id": "nib",
+  "name": "Nib Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 4,
+  "senders": [
+    "NIB"
+  ],
+  "keywords": ["Nib Bank", "Nib International Bank", "nibbanksc.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "NIB",
+      "sms": "Dear Customer, your account 700***2291 has been debited with ETB 850.00. Available Balance: ETB 4,150.00.",
+      "expect": {
+        "accountId": "nib_2291",
+        "type": "expense",
+        "amount": 850.0,
+        "balanceAfter": 4150.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "boa",
+  "name": "Bank of Abyssinia",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 2,
+  "senders": [
+    "BOA",
+    "Bank of Abyssinia",
+    "Abyssinia"
+  ],
+  "keywords": [
+    "Bank of Abyssinia",
+    "bankofabyssinia.com",
+    "call 8397"
+  ],
+  "ref": [
+    "[?&]trx=(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [
+    {
+      "id": "debited",
+      "regex": "account\\s+(?<account>[\\d*xX]+)\\s+was\\s+debited\\s+with\\s+{AMT:amount}",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "Debited (BOA)",
+      "dateFromText": false
+    },
+    {
+      "id": "credited",
+      "regex": "account\\s+(?<account>[\\d*xX]+)\\s+was\\s+credited\\s+with\\s+{AMT:amount}(?:\\s+by\\s+(?<counterparty>.+?))?\\s*\\.\\s*(?:Available|Your)",
+      "type": "income",
+      "category": "income",
+      "description": "Received from {counterparty|BOA}",
+      "dateFromText": false
+    }
+  ],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "BOA",
+      "sms": "Dear Tsega, your account 1*66 was debited with ETB 3.01. Available Balance: ETB 3,231.23. Receipt: https://cs.bankofabyssinia.com/slip/?trx=FT2633948T0V48066 Feedback: https://cs.bankofabyssinia.com/cs/?trx=DFT2633948T0V For help, call 8397 (24/7 Toll-Free). Bank of Abyssinia.",
+      "expect": {
+        "accountId": "boa_66",
+        "type": "transfer_out",
+        "amount": 3.01,
+        "fee": 0,
+        "description": "Debited (BOA)",
+        "category": "transfer",
+        "balanceAfter": 3231.23,
+        "txRef": "FT2633948T0V48066"
+      }
+    },
+    {
+      "sender": "Unknown",
+      "sms": "Dear Tsega, your account 1*66 was credited with ETB 3,500.00 by  Tsega Yohannis Anjelo . Available Balance: ETB 41,016.64. Receipt: https://cs.bankofabyssinia.com/slip/?trx=FT262365NTR510104 For help, call 8397 (24/7 Toll-Free). Bank of Abyssinia.",
+      "expect": {
+        "accountId": "boa_66",
+        "type": "income",
+        "amount": 3500.0,
+        "fee": 0,
+        "counterparty": "Tsega Yohannis Anjelo",
+        "description": "Received from Tsega Yohannis Anjelo",
+        "category": "income",
+        "balanceAfter": 41016.64,
+        "txRef": "FT262365NTR510104"
+      }
+    }
+  ]
+}
