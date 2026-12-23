@@ -1,0 +1,95 @@
+{
+  "id": "mpesa",
+  "name": "M-PESA",
+  "kind": "wallet",
+  "color": "#1F6E58",
+  "priority": 0,
+  "digits": 0,
+  "senders": [
+    "MPESA",
+    "M-PESA"
+  ],
+  "keywords": ["M-PESA", "MPESA"],
+  "ref": [
+    "^(?<v>[A-Z0-9]{8,12})\\s+Confirmed",
+    "(?:transaction\\s+number\\s+is|Txn\\s*ID:|Ref(?:erence)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [
+    {
+      "id": "airtime",
+      "regex": "bought\\s+{AMT:amount}\\s+of\\s+(?<desc>airtime|bundle|package)",
+      "type": "expense",
+      "category": "telecom",
+      "description": "M-PESA {desc}",
+      "dateFromText": false
+    },
+    {
+      "id": "send",
+      "regex": "{AMT:amount}\\s+sent\\s+to\\s+(?<counterparty>.+?)\\s+(?:251\\d|\\d{4}\\*)",
+      "type": "expense",
+      "category": "transfer",
+      "description": "Sent to {counterparty}",
+      "extras": [
+        { "name": "serviceCharge", "regex": "Transaction\\s+cost,\\s*{AMT:v}" }
+      ],
+      "fee": { "sum": ["serviceCharge"] },
+      "dateFromText": false
+    },
+    {
+      "id": "receive",
+      "regex": "received\\s+{AMT:amount}\\s+from\\s+(?<counterparty>.+?)\\s+(?:251\\d|\\d{4}\\*)",
+      "type": "income",
+      "category": "income",
+      "description": "Received from {counterparty}",
+      "dateFromText": false
+    }
+  ],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "MPESA",
+      "sms": "DJ18BF2AT6 Confirmed. You have received Birr 500.00 from ABEBE KEBEDE 2517****1234 on 01/10/2026 at 12:00 PM. New M-PESA balance is Birr 1,500.00.",
+      "expect": {
+        "accountId": "mpesa",
+        "type": "income",
+        "amount": 500.0,
+        "fee": 0,
+        "counterparty": "ABEBE KEBEDE",
+        "description": "Received from ABEBE KEBEDE",
+        "category": "income",
+        "balanceAfter": 1500.0,
+        "txRef": "DJ18BF2AT6"
+      }
+    },
+    {
+      "sender": "M-PESA",
+      "sms": "DJ18BF2AT7 Confirmed. Birr 200.00 sent to SARA TESFAYE 2517****5678 on 01/10/2026 at 12:05 PM. New M-PESA balance is Birr 1,300.00. Transaction cost, Birr 2.00.",
+      "expect": {
+        "accountId": "mpesa",
+        "type": "expense",
+        "amount": 200.0,
+        "fee": 2.0,
+        "counterparty": "SARA TESFAYE",
+        "description": "Sent to SARA TESFAYE",
+        "category": "transfer",
+        "balanceAfter": 1300.0,
+        "txRef": "DJ18BF2AT7"
+      }
+    },
+    {
+      "sender": "Unknown",
+      "sms": "DJ18BF2AT8 Confirmed. You bought Birr 50.00 of airtime on 01/10/2026 at 12:10 PM. New M-PESA balance is Birr 1,250.00.",
+      "expect": {
+        "accountId": "mpesa",
+        "type": "expense",
+        "amount": 50.0,
+        "fee": 0,
+        "category": "telecom",
+        "balanceAfter": 1250.0,
+        "txRef": "DJ18BF2AT8"
+      }
+    }
+  ]
+}

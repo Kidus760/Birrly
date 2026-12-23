@@ -1,0 +1,31 @@
+{
+  "id": "ahadu",
+  "name": "Ahadu Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 4,
+  "senders": [
+    "Ahadu Bank"
+  ],
+  "keywords": ["Ahadu Bank", "ahadubank.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Ahadu Bank",
+      "sms": "Dear Customer, your account 200***8841 has been debited with ETB 350.00. Your balance now is ETB 2,650.00.",
+      "expect": {
+        "accountId": "ahadu_8841",
+        "type": "expense",
+        "amount": 350.0,
+        "balanceAfter": 2650.0
+      }
+    }
+  ]
+}

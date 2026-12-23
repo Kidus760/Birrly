@@ -1,0 +1,31 @@
+{
+  "id": "apollo",
+  "name": "Apollo",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 2,
+  "senders": [
+    "Apollo"
+  ],
+  "keywords": ["Apollo"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Apollo",
+      "sms": "Dear Customer, your account 1*55 has been credited with ETB 1,000.00. Available Balance: ETB 2,000.00.",
+      "expect": {
+        "accountId": "apollo_55",
+        "type": "income",
+        "amount": 1000.0,
+        "balanceAfter": 2000.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "amhara",
+  "name": "Amhara Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 3,
+  "senders": [
+    "Amhara Bank"
+  ],
+  "keywords": ["Amhara Bank", "amharabank.com"],
+  "ref": [
+    "(?:Txn\\s*ID:|Ref(?:erence)?(?:\\s*No\\.?)?:?)\\s*(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Amhara Bank",
+      "sms": "Dear Customer, your account 990***321 has been credited with 1,200.00 ETB. Available Balance: 5,200.00 ETB.",
+      "expect": {
+        "accountId": "amhara_321",
+        "type": "income",
+        "amount": 1200.0,
+        "balanceAfter": 5200.0
+      }
+    }
+  ]
+}

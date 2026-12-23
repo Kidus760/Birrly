@@ -1,0 +1,20 @@
+{
+  "ignore": "verification code|one[- ]time|\\botp\\b|bonus\\s+(?:account\\s+)?balance|got ETB\\s?[\\d,.]+ bonus",
+  "packs": [
+    "cbe_birr.json",
+    "telebirr.json",
+    "cbe.json",
+    "awash.json",
+    "boa.json",
+    "bunna.json",
+    "dashen.json",
+    "zemen.json",
+    "nib.json",
+    "mpesa.json",
+    "amhara.json",
+    "ahadu.json",
+    "berhan.json",
+    "hibret.json",
+    "apollo.json"
+  ]
+}

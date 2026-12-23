@@ -1,0 +1,158 @@
+{
+  "id": "cbe",
+  "name": "CBE",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 10,
+  "digits": 4,
+  "senders": ["CBE", "CBEETH"],
+  "keywords": ["Banking with CBE", "CBE+credited"],
+  "ref": [
+    "(?:transaction number is|Txn ID:)\\s*(?<v>[A-Z0-9]+)",
+    "(?:mbreciept|receipt)[^/\\s]*/(?<v>[A-Za-z0-9_-]+)"
+  ],
+  "rules": [
+    {
+      "id": "debit_transaction",
+      "regex": "(?:A debit transaction of|debited with)\\s+{AMT:amount}\\s+(?:has occurred on|from)\\s+your account\\s+(?<account>[\\d*]+)",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "Debit transaction",
+      "extras": [
+        { "name": "total", "regex": "with total of\\s+{AMT:v}" }
+      ],
+      "fee": { "totalMinusAmount": "total" },
+      "dateFromText": false
+    },
+    {
+      "id": "own_send",
+      "regex": "transferred\\s+{AMT:amount}\\s+from account\\s+(?<account>[\\d*]+)\\s+to your account\\s+(?<other>[\\d*]+)",
+      "type": "transfer_own",
+      "category": "transfer_own",
+      "description": "To own account ****{other:last4}",
+      "extras": [{ "name": "total", "regex": "with total of\\s+{AMT:v}" }],
+      "fee": { "totalMinusAmount": "total" },
+      "dateFromText": false
+    },
+    {
+      "id": "send_person",
+      "regex": "transferred\\s+{AMT:amount}\\s+from account\\s+(?<account>[\\d*]+)\\s+to account\\s+(?<other>[\\d*]+)\\s*\\((?<counterparty>[^)]+)\\)",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "Sent to {counterparty}",
+      "extras": [{ "name": "total", "regex": "with total of\\s+{AMT:v}" }],
+      "fee": { "totalMinusAmount": "total" },
+      "dateFromText": false
+    },
+    {
+      "id": "own_receive",
+      "regex": "received\\s+{AMT:amount}\\s+from your account\\s+(?<other>[\\d*]+)\\s+to your account\\s+(?<account>[\\d*]+)",
+      "type": "transfer_own",
+      "category": "transfer_own",
+      "description": "From own account ****{other:last4}",
+      "dateFromText": false
+    },
+    {
+      "id": "credited",
+      "regex": "Account\\s+(?<account>[\\d*]+)\\s+has been credited with\\s+{AMT:amount}",
+      "type": "income",
+      "category": "income",
+      "description": "Credited (CBE)",
+      "dateFromText": false
+    },
+    {
+      "id": "debited",
+      "regex": "Account\\s+(?<account>[\\d*]+)\\s+has been debited with\\s+{AMT:amount}",
+      "type": "expense",
+      "category": "other",
+      "description": "{info|Debited (CBE)}",
+      "extras": [{ "name": "info", "regex": "Info:\\s*(?<v>.+?)\\.\\s*Your" }],
+      "categoryIf": { "group": "info", "matches": "fee|charge", "category": "bills" },
+      "dateFromText": false
+    }
+  ],
+  "fallback": { "enabled": true },
+  "tests": [
+    {
+      "sender": "CBE",
+      "sms": "Dear Alex You have successfully transferred ETB500.00 from account 1********1111 to account 1********2222 (Hana Bekele). Service charge of ETB 0.50 and VAT(15%) of ETB0.08 and Disaster Recovery(5%) of 0.03 with total of ETB500.61 .Your current balance is ETB780.99. Thanks for Banking with CBE.",
+      "expect": {
+        "accountId": "cbe_1111",
+        "type": "transfer_out",
+        "amount": 500,
+        "fee": 0.61,
+        "counterparty": "Hana Bekele",
+        "description": "Sent to Hana Bekele",
+        "category": "transfer",
+        "balanceAfter": 780.99
+      }
+    },
+    {
+      "sender": "CBE",
+      "sms": "Dear Alex You have successfully transferred ETB50.00 from account 1********1111 to your account 1********3333. Service charge of ETB 0.00 and VAT(15%) of ETB0.00 with total of ETB50.00 .Your current balance is ETB730.99. Thanks for Banking with CBE.",
+      "expect": {
+        "accountId": "cbe_1111",
+        "type": "transfer_own",
+        "amount": 50,
+        "fee": 0,
+        "description": "To own account ****3333",
+        "category": "transfer_own",
+        "balanceAfter": 730.99
+      }
+    },
+    {
+      "sender": "CBE",
+      "sms": "Dear Alex You have received  ETB 2,000.00 from your account 1**3333 to your account 1**1111. Your current balance is ETB10,509.61. Thanks for Banking with CBE.",
+      "expect": {
+        "accountId": "cbe_1111",
+        "type": "transfer_own",
+        "amount": 2000,
+        "fee": 0,
+        "description": "From own account ****3333",
+        "category": "transfer_own",
+        "balanceAfter": 10509.61
+      }
+    },
+    {
+      "sender": "CBE",
+      "sms": "Dear Customer your Account 1****1111 has been credited with ETB 2000.00. Your Current Balance is ETB 2780.99. Thank you for Banking with CBE! for Reciept https://example.invalid/BranchReceipt/FT0000000X1&00001111",
+      "expect": {
+        "accountId": "cbe_1111",
+        "type": "income",
+        "amount": 2000,
+        "fee": 0,
+        "description": "Credited (CBE)",
+        "category": "income",
+        "balanceAfter": 2780.99,
+        "txRef": "FT0000000X1"
+      }
+    },
+    {
+      "sender": "CBE",
+      "sms": "Dear Customer your Account 1********1111 has been debited with ETB 5. Info: Mobile Banking Monthly Service Fee. Your Current Balance is ETB 18.38. Thank you for Banking with CBE!",
+      "expect": {
+        "accountId": "cbe_1111",
+        "type": "expense",
+        "amount": 5,
+        "fee": 0,
+        "description": "Mobile Banking Monthly Service Fee",
+        "category": "bills",
+        "balanceAfter": 18.38
+      }
+    },
+    {
+      "sender": "CBE",
+      "sms": "Dear Kidus Michael Asfaw A debit transaction of ETB 4,000.00 has occurred on your account 1****8479. Service charge of ETB 10.00 and VAT(15%) of ETB 1.50 and Disaster Recovery(5%) of 0.50 with total of ETB 4,012.00. Your current balance is ETB 2,513.32. Thanks for Banking with CBE. https://mbreciept.cbe.com.et/v2-hfHCxO8jxVeOLOcK2xkH  for feedback: https://forms.gle/kGNGQpG3mQCCk3iD6",
+      "expect": {
+        "accountId": "cbe_8479",
+        "type": "transfer_out",
+        "amount": 4000,
+        "fee": 12,
+        "description": "Debit transaction",
+        "category": "transfer",
+        "balanceAfter": 2513.32,
+        "txRef": "v2-hfHCxO8jxVeOLOcK2xkH"
+      }
+    }
+  ]
+}

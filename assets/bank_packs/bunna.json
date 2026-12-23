@@ -1,0 +1,99 @@
+{
+  "id": "bunna",
+  "name": "Bunna Bank",
+  "kind": "bank",
+  "color": "#4A6FA5",
+  "priority": 0,
+  "digits": 3,
+  "senders": [
+    "Bunna Bank",
+    "BunnaBank",
+    "BUNNA"
+  ],
+  "keywords": [
+    "Bunna Bank",
+    "bunnabanksc.com"
+  ],
+  "ref": [
+    "receipt/#/(?<v>[^/\\s]+)"
+  ],
+  "rules": [
+    {
+      "id": "withdrawal",
+      "regex": "Withdrawal\\s+of\\s+{AMT:amount}\\s+has\\s+been\\s+made\\s+from\\s+your\\s+account\\s+(?<account>[\\d*xX]+)\\s+on\\s+{DT:date}\\s+by\\s+(?<desc>[^,]+)",
+      "type": "transfer_out",
+      "category": "transfer",
+      "description": "{desc}",
+      "categoryIf": {
+        "group": "desc",
+        "matches": "TOP\\s*UP|TELECOM|AIRTIME",
+        "category": "telecom"
+      }
+    },
+    {
+      "id": "deposit",
+      "regex": "Deposit\\s+of\\s+{AMT:amount}\\s+has\\s+been\\s+made\\s+to\\s+your\\s+account\\s+(?<account>[\\d*xX]+)\\s+BY\\s+(?<desc>.+?)\\s+on\\s+{DT:date}",
+      "type": "income",
+      "category": "income",
+      "description": "{desc}"
+    }
+  ],
+  "fallback": {
+    "enabled": true
+  },
+  "tests": [
+    {
+      "sender": "Bunna Bank",
+      "sms": "Dear Customer A Withdrawal of 1,509.01 ETB has been made from your account 126***982 on 24-05-2026 14:53:22 by IPS OUT GOING, your current balance is 11,231.89 ETB. Please Download Your Digital Advice Here: https://online.bunnabanksc.com/receipt/#/c2ZuJrFo39Oa7Moi5Hl4CdvAppaq6MRy6YIyxHblH3E= Thank you. Bunna Bank",
+      "expect": {
+        "accountId": "bunna_982",
+        "type": "transfer_out",
+        "amount": 1509.01,
+        "fee": 0,
+        "description": "IPS OUT GOING",
+        "category": "transfer",
+        "balanceAfter": 11231.89,
+        "txRef": "c2ZuJrFo39Oa7Moi5Hl4CdvAppaq6MRy6YIyxHblH3E="
+      }
+    },
+    {
+      "sender": "Bunna Bank",
+      "sms": "Dear Customer A Withdrawal of 15.00 ETB has been made from your account 126***982 on 23-05-2026 08:16:05 by ETHIO TELECOM TOP UP FOR 0911191576, your current balance is 12,740.90 ETB. Thank you. Bunna Bank",
+      "expect": {
+        "accountId": "bunna_982",
+        "type": "transfer_out",
+        "amount": 15.0,
+        "fee": 0,
+        "description": "ETHIO TELECOM TOP UP FOR 0911191576",
+        "category": "telecom",
+        "balanceAfter": 12740.9
+      }
+    },
+    {
+      "sender": "Bunna Bank",
+      "sms": "Dear Customer A Deposit of 40.85 ETB has been made to your account 126***982 BY Bulk:DIVIDEND LESS THAN 100 on 22-05-2026 11:57:13, your current balance is 12,755.90 ETB. Thank you. Bunna Bank",
+      "expect": {
+        "accountId": "bunna_982",
+        "type": "income",
+        "amount": 40.85,
+        "fee": 0,
+        "description": "Bulk:DIVIDEND LESS THAN 100",
+        "category": "income",
+        "balanceAfter": 12755.9
+      }
+    },
+    {
+      "sender": "UnknownSender",
+      "sms": "Dear Customer A Deposit of 10,000.00 ETB has been made to your account 126***982 BY IPS /INCOMMING/CBETETAA/CBETETAAFT26141FXMVX on 21-05-2026 14:20:55, your current balance is 12,715.05 ETB. Thank you. Bunna Bank",
+      "expect": {
+        "accountId": "bunna_982",
+        "type": "income",
+        "amount": 10000.0,
+        "fee": 0,
+        "description": "IPS /INCOMMING/CBETETAA/CBETETAAFT26141FXMVX",
+        "category": "income",
+        "balanceAfter": 12715.05
+      }
+    }
+  ]
+}
