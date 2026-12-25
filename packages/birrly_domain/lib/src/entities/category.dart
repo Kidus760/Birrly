@@ -1,25 +1,15 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'category.freezed.dart';
+
 /// Pure Dart category metadata without Flutter UI dependencies.
-class CategoryMeta {
-  final String key;
-  final String label;
-  final String color;
-
-  const CategoryMeta({
-    required this.key,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CategoryMeta &&
-          other.key == key &&
-          other.label == label &&
-          other.color == color);
-
-  @override
-  int get hashCode => Object.hash(key, label, color);
+@freezed
+abstract class CategoryMeta with _$CategoryMeta {
+  const factory CategoryMeta({
+    required String key,
+    required String label,
+    required String color,
+  }) = _CategoryMeta;
 }
 
 const List<CategoryMeta> kCategoryMetas = [
